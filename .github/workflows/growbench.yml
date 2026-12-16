@@ -1,23 +1,32 @@
 name: GrowBench
 
-# Manual only. Two stages: run `small` first (pipeline + smoke), then `full`.
-# The OPENCODE_GO_API_KEY secret is injected ONLY into the proxy-start step.
-# Contestant steps never receive it; contestants talk to the local proxy with
-# a dummy key and run as user `nobody`.
+# MemEval (ProsusAI/MemEval@807ae6d) + official LoCoMo test set + F1 scoring.
+# Matrix shards: system x conversation. The OPENCODE_GO_API_KEY secret is
+# injected ONLY into the proxy-start steps; Pi and the benchmark runner talk
+# to the local proxy with a dummy key. Budgets are hard caps: per LoCoMo
+# shard 2.5M tokens / 2000 proxy calls, per experience shard 500k / 500.
 on:
   workflow_dispatch:
     inputs:
       profile:
-        description: "small = pipeline smoke, full = real evaluation"
+        description: "small = 1 conversation (conv-26), full = all 10"
         type: choice
         options: [small, full]
         default: small
-      contestants:
-        description: "comma-separated anon ids / names, or all"
+      systems:
+        description: "comma-separated systems"
         type: string
-        default: all
+        default: "pi_grow_lite,pi_native,pi_agents_md"
+      skip_judge:
+        description: "skip LLM judge (F1 only)"
+        type: boolean
+        default: true
+      run_experience:
+        description: "also run the experience-transfer supplement"
+        type: boolean
+        default: true
       mock:
-        description: "mock model (no secret needed, results excluded from leaderboard)"
+        description: "mock model, no secret needed (excluded from leaderboard)"
         type: boolean
         default: false
 
@@ -28,27 +37,48 @@ concurrency:
   group: growbench-${{ inputs.profile }}
   cancel-in-progress: false
 
+env:
+  MEMEVAL_SHA: 807ae6d7d8a5b76f6fe964d5a581d96c036e2ac4
+  PI_MEM_SHA: fd401e48
+  PI_PACKAGE: "@earendil-works/pi-coding-agent@1.10.0"
+  MODEL: deepseek-v4.1-flash
+  PROXY_URL: http://127.0.0.1:8765
+
 jobs:
   prepare:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
-      matrix: ${{ steps.matrix.outputs.matrix }}
+      locomo_matrix: ${{ steps.matrix.outputs.locomo_matrix }}
+      experience_matrix: ${{ steps.matrix.outputs.experience_matrix }}
     steps:
-      - uses: actions/checkout@v4
       - id: matrix
         env:
-          SUBSET: ${{ inputs.contestants }}
-        run: echo "matrix=$(python3 -m harness.list_contestants "$SUBSET")" >> "$GITHUB_OUTPUT"
+          PROFILE: ${{ inputs.profile }}
+          SYSTEMS: ${{ inputs.systems }}
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
+          import json, os
+          allowed = ["pi_grow_lite", "pi_native", "pi_agents_md"]
+          systems = [s.strip() for s in os.environ["SYSTEMS"].split(",") if s.strip()]
+          unknown = [s for s in systems if s not in allowed]
+          if unknown or not systems:
+              raise SystemExit(f"unknown systems {unknown}; allowed {allowed}")
+          convs = [0] if os.environ["PROFILE"] == "small" else list(range(10))
+          print("locomo_matrix=" + json.dumps({"include": [
+              {"system": s, "conv": c} for s in systems for c in convs]}))
+          print("experience_matrix=" + json.dumps({"include": [
+              {"system": s} for s in systems]}))
+          EOF
 
-  run:
+  locomo:
     needs: prepare
     runs-on: ubuntu-latest
-    timeout-minutes: 360
+    timeout-minutes: 350
     strategy:
       fail-fast: false
-      max-parallel: 4
-      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+      max-parallel: 6
+      matrix: ${{ fromJSON(needs.prepare.outputs.locomo_matrix) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -56,58 +86,172 @@ jobs:
           node-version: "22"   # Pi needs Node >= 22.19
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
-      - uses: actions/setup-go@v5
-        with:
-          go-version: "stable"
-      - name: Unit tests (harness sanity)
-        run: python3 -m unittest discover -s tests -v
+          python-version: "3.11"
 
-      # ONLY this step sees the secret. The proxy keeps it in its own process
-      # environment; contestant code runs as `nobody` and cannot read it.
+      - name: Clone pinned MemEval and Pi-Grow Lite
+        run: |
+          git clone --filter=blob:none https://github.com/ProsusAI/MemEval.git MemEval
+          git -C MemEval checkout "$MEMEVAL_SHA"
+          test "$(git -C MemEval rev-parse HEAD)" = "$MEMEVAL_SHA"
+          git clone --filter=blob:none https://github.com/May5921/pi-mem.git pi-grow-lite
+          git -C pi-grow-lite fetch origin refactor/minimal-grow
+          git -C pi-grow-lite checkout "$PI_MEM_SHA"
+          git -C pi-grow-lite rev-parse HEAD
+
+      - name: Install Pi and MemEval core deps
+        # Core deps only (no benchmark extras). httpx is required because
+        # agents_memory/locomo.py imports it at top level.
+        run: |
+          npm install -g --ignore-scripts "$PI_PACKAGE"
+          pi --version
+          python3 -m pip install --quiet openai numpy python-dotenv tqdm httpx
+
+      - name: Install GrowBench adapters into MemEval
+        # MemEval's registry auto-imports every file in systems/, and the
+        # upstream contestants' adapters need their own heavy deps
+        # (simplemem etc.) at import time. We prune the non-competing
+        # system files from this CI checkout only; MemEval's runner,
+        # evaluation, locomo and _helpers code is untouched at the pin.
+        run: |
+          cp adapters/pi_systems.py MemEval/src/agents_memory/systems/_pi_common.py
+          cp adapters/pi_grow_lite.py adapters/pi_native.py adapters/pi_agents_md.py \
+             MemEval/src/agents_memory/systems/
+          find MemEval/src/agents_memory/systems -name '*.py' \
+            ! -name '_*' ! -name 'pi_*.py' -delete
+          PYTHONPATH=MemEval/src python3 -c \
+            "from agents_memory.systems import SYSTEMS; print(sorted(SYSTEMS)); \
+             assert sorted(SYSTEMS) == ['pi_agents_md', 'pi_grow_lite', 'pi_native']"
+
+      - name: Unit tests (adapter sanity, fake Pi)
+        run: python3 -m unittest tests.test_adapters -v
+
+      - uses: actions/cache@v4
+        with:
+          path: data/locomo10.json
+          key: locomo10-official-v1
+      - name: Slice one LoCoMo conversation
+        run: |
+          mkdir -p data results logs
+          python3 adapters/slice_locomo.py --index ${{ matrix.conv }} \
+            --cache data/locomo10.json --out data/conv-${{ matrix.conv }}.json
+
+      # ONLY this step sees the secret. The proxy holds it in its own
+      # process; Pi/runner steps below get a dummy key + proxy URL only.
       - name: Start local model proxy (secret lives only here)
         env:
           OPENCODE_GO_API_KEY: ${{ secrets.OPENCODE_GO_API_KEY }}
           MOCK: ${{ inputs.mock && '1' || '' }}
-          PROFILE: ${{ inputs.profile }}
         run: |
-          mkdir -p results logs
           if [ -z "$OPENCODE_GO_API_KEY" ] && [ "$MOCK" != "1" ]; then
-            echo "::warning::OPENCODE_GO_API_KEY secret is empty; falling back to MOCK mode (results will not enter the leaderboard)"
-            export MOCK=1
+            echo "::error::OPENCODE_GO_API_KEY secret is empty (or run with mock=true)"
+            exit 1
           fi
-          nohup python3 -m harness.proxy --profile "$PROFILE" \
-            --log "logs/proxy-${{ matrix.contestant }}.jsonl" \
-            > "logs/proxy-${{ matrix.contestant }}.out" 2>&1 &
+          nohup python3 -m harness.proxy --budget 2500000 --max-calls 2000 \
+            --log "logs/proxy-${{ matrix.system }}-conv${{ matrix.conv }}.jsonl" \
+            > "logs/proxy-${{ matrix.system }}-conv${{ matrix.conv }}.out" 2>&1 &
           for i in $(seq 1 50); do
-            curl -fsS http://127.0.0.1:8765/health && break || sleep 0.2
+            curl -fsS "$PROXY_URL/health" && break || sleep 0.2
           done
 
-      # No secret in this step's environment.
-      - name: Run contestant ${{ matrix.contestant }}
+      - name: Run ${{ matrix.system }} on conversation ${{ matrix.conv }}
         env:
-          PROFILE: ${{ inputs.profile }}
-          MOCK_FLAG: ${{ inputs.mock && '--mock' || '' }}
+          # Dummy key: MemEval's runner requires OPENAI_API_KEY to be set;
+          # the optional judge also goes through the proxy (forced model).
+          OPENAI_API_KEY: dummy-growbench-key
+          OPENAI_BASE_URL: http://127.0.0.1:8765/v1
+          JUDGE_MODEL: deepseek-v4.1-flash
+          GROWBENCH_PROXY_URL: http://127.0.0.1:8765
+          GROWBENCH_PI_EXTENSION_DIR: ${{ github.workspace }}/pi-grow-lite
+          GROWBENCH_SIDECAR_DIR: ${{ github.workspace }}/results
+          GROWBENCH_TOKEN_BUDGET: "2500000"
+          GROWBENCH_PI_TIMEOUT: "600"
+          GROWBENCH_PI_RETRIES: "1"
+          GROWBENCH_QA_PARALLEL: "4"
+          SKIP_JUDGE: ${{ inputs.skip_judge && '--skip-judge' || '' }}
         run: |
-          python3 -m harness.run_contestant \
-            --contestant "${{ matrix.contestant }}" \
-            --profile "$PROFILE" \
-            --out results \
-            --proxy-url http://127.0.0.1:8765 \
-            $MOCK_FLAG
+          PYTHONPATH=MemEval/src python3 MemEval/scripts/run_full_benchmark.py \
+            --data-file data/conv-${{ matrix.conv }}.json \
+            --systems ${{ matrix.system }} \
+            --llm-model "$MODEL" \
+            --output-dir results \
+            $SKIP_JUDGE
+          curl -fsS "$PROXY_URL/stats" | tee "results/proxy-stats-${{ matrix.system }}-conv${{ matrix.conv }}.json"
 
-      - name: Upload results and logs
+      - name: Upload shard results
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: growbench-${{ matrix.contestant }}
+          name: growbench-${{ matrix.system }}-conv${{ matrix.conv }}
+          path: |
+            results/
+            logs/
+          if-no-files-found: warn
+
+  experience:
+    needs: prepare
+    if: inputs.run_experience
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix: ${{ fromJSON(needs.prepare.outputs.experience_matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Clone pinned Pi-Grow Lite and install Pi
+        run: |
+          git clone --filter=blob:none https://github.com/May5921/pi-mem.git pi-grow-lite
+          git -C pi-grow-lite fetch origin refactor/minimal-grow
+          git -C pi-grow-lite checkout "$PI_MEM_SHA"
+          npm install -g --ignore-scripts "$PI_PACKAGE"
+          pi --version
+
+      # ONLY this step sees the secret (same isolation as the locomo job).
+      - name: Start local model proxy (secret lives only here)
+        env:
+          OPENCODE_GO_API_KEY: ${{ secrets.OPENCODE_GO_API_KEY }}
+          MOCK: ${{ inputs.mock && '1' || '' }}
+        run: |
+          if [ -z "$OPENCODE_GO_API_KEY" ] && [ "$MOCK" != "1" ]; then
+            echo "::error::OPENCODE_GO_API_KEY secret is empty (or run with mock=true)"
+            exit 1
+          fi
+          mkdir -p results logs
+          nohup python3 -m harness.proxy --budget 500000 --max-calls 500 \
+            --log "logs/proxy-experience-${{ matrix.system }}.jsonl" \
+            > "logs/proxy-experience-${{ matrix.system }}.out" 2>&1 &
+          for i in $(seq 1 50); do
+            curl -fsS "$PROXY_URL/health" && break || sleep 0.2
+          done
+
+      - name: Experience transfer ${{ matrix.system }}
+        env:
+          GROWBENCH_PROXY_URL: http://127.0.0.1:8765
+          GROWBENCH_PI_EXTENSION_DIR: ${{ github.workspace }}/pi-grow-lite
+          GROWBENCH_TOKEN_BUDGET: "500000"
+        run: |
+          python3 adapters/experience_transfer.py \
+            --system ${{ matrix.system }} --model "$MODEL" \
+            --out results/experience-${{ matrix.system }}.json
+
+      - name: Upload experience results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: growbench-experience-${{ matrix.system }}
           path: |
             results/
             logs/
           if-no-files-found: warn
 
   aggregate:
-    needs: run
+    needs: [locomo, experience]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -115,13 +259,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          pattern: growbench-C*
+          pattern: growbench-*
           path: artifacts
           merge-multiple: true
       - name: Aggregate report
         run: |
           ls -R artifacts || true
-          python3 -m harness.aggregate --results artifacts/results --out .
+          python3 adapters/aggregate.py --artifacts artifacts --out .
           cat report.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
