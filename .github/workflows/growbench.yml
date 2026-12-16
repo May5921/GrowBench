@@ -265,9 +265,12 @@ jobs:
       - name: Aggregate report
         run: |
           ls -R artifacts || true
-          python3 adapters/aggregate.py --artifacts artifacts --out .
+          rc=0
+          python3 adapters/aggregate.py --artifacts artifacts --out . || rc=$?
           cat report.md >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+          exit $rc
+      - if: always()
+        uses: actions/upload-artifact@v4
         with:
           name: growbench-report
           path: |
