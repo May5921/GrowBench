@@ -28,10 +28,16 @@
 
 - 继续自研 harness 做主评测：题目自造、无外部基准可比，结论说服力
   弱——已归档（见下）。
-- 直接用 LoCoMo 官方仓库的评测代码：只有数据与指标，没有多系统
-  runner/registry，要补的胶水比适配 MemEval 更多。
-- 以 LongMemEval 为主集：MemEval 已内含其支持、需要时可加；但其
-  judge 口径与 LoCoMo F1 不同，首轮先固定一把尺子。
+- [HUST-AI-HYZ/MemoryAgentBench](https://github.com/HUST-AI-HYZ/MemoryAgentBench)
+  （ICLR 2026）：学术最强，但无插件机制、模型路由写死
+  GPT/Claude/Gemini，接 DeepSeek 必须 fork 改 `agent.py` 分发与路由，
+  依赖全家桶在 Actions 上不可直接装。
+- [OpenDataBox/MemoryData](https://github.com/OpenDataBox/MemoryData)：
+  数据集与评分器可复用，但无扩展接口，加新方法要改 4571 行单体
+  `AgentWrapper`，且顶部无条件 import torch/transformers。
+- [AML-memory/agent-memory-leaderboard](https://github.com/AML-memory/agent-memory-leaderboard)：
+  官方测试集不公开、公开 pipeline 入口有崩溃 bug、无许可证，
+  本地无法复现官方分数。
 
 一个已知的框架摩擦：MemEval 的 `systems/__init__.py` 会自动 import
 全部 system 文件，上游参赛者的适配器在顶层 import 各自的重依赖
