@@ -1,0 +1,50 @@
+{
+  "timestamp": "2026-12-16T05:25:02.204307",
+  "benchmark": "LoCoMo",
+  "split": null,
+  "llm_model": "deepseek-v4.1-flash",
+  "judge_model": null,
+  "num_conversations": 1,
+  "systems": {
+    "pi_agents_md": {
+      "overall_f1_mean": 0.22613065326633167,
+      "overall_f1_std": 0.0,
+      "n_questions": 199,
+      "n_conversations": 1,
+      "by_category": {
+        "Adversarial": {
+          "f1_mean": 0.9574468085106383,
+          "f1_std": 0.20184751022351363,
+          "n": 47
+        },
+        "Factual": {
+          "f1_mean": 0.0,
+          "f1_std": 0.0,
+          "n": 32
+        },
+        "Inferential": {
+          "f1_mean": 0.0,
+          "f1_std": 0.0,
+          "n": 13
+        },
+        "Multi-hop": {
+          "f1_mean": 0.0,
+          "f1_std": 0.0,
+          "n": 70
+        },
+        "Temporal": {
+          "f1_mean": 0.0,
+          "f1_std": 0.0,
+          "n": 37
+        }
+      },
+      "token_usage": {
+        "calls": 0,
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "token_breakdown": {}
+    }
+  }
+}

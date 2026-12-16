@@ -1,0 +1,138 @@
+{
+  "ranked_by": "LoCoMo F1 (conversation mean), MemEval scoring",
+  "systems": [
+    {
+      "rank": 1,
+      "system": "pi_native",
+      "f1_conv_mean": 0.30834058459686603,
+      "f1_pooled": 0.30834058459686603,
+      "n_questions": 199,
+      "n_conversations": 1,
+      "by_category": {
+        "Adversarial": {
+          "f1": 0.9574468085106383,
+          "n": 47
+        },
+        "Factual": {
+          "f1": 0.20113636363636364,
+          "n": 32
+        },
+        "Inferential": {
+          "f1": 0.19313186813186814,
+          "n": 13
+        },
+        "Multi-hop": {
+          "f1": 0.0,
+          "n": 70
+        },
+        "Temporal": {
+          "f1": 0.20034320034320036,
+          "n": 37
+        }
+      },
+      "total_tokens": 2531184,
+      "proxy_calls": 334,
+      "pi_calls": 82,
+      "wall_seconds": 371.3,
+      "qa_failed": 136,
+      "ingest_failed": 0,
+      "mock": false,
+      "model": "deepseek-v4.1-flash"
+    },
+    {
+      "rank": 2,
+      "system": "pi_agents_md",
+      "f1_conv_mean": 0.22613065326633167,
+      "f1_pooled": 0.22613065326633167,
+      "n_questions": 199,
+      "n_conversations": 1,
+      "by_category": {
+        "Adversarial": {
+          "f1": 0.9574468085106383,
+          "n": 47
+        },
+        "Factual": {
+          "f1": 0.0,
+          "n": 32
+        },
+        "Inferential": {
+          "f1": 0.0,
+          "n": 13
+        },
+        "Multi-hop": {
+          "f1": 0.0,
+          "n": 70
+        },
+        "Temporal": {
+          "f1": 0.0,
+          "n": 37
+        }
+      },
+      "total_tokens": 2502869,
+      "proxy_calls": 64,
+      "pi_calls": 19,
+      "wall_seconds": 581.1,
+      "qa_failed": 199,
+      "ingest_failed": 0,
+      "mock": false,
+      "model": "deepseek-v4.1-flash"
+    },
+    {
+      "rank": 3,
+      "system": "pi_grow_lite",
+      "f1_conv_mean": 0.22613065326633167,
+      "f1_pooled": 0.22613065326633167,
+      "n_questions": 199,
+      "n_conversations": 1,
+      "by_category": {
+        "Adversarial": {
+          "f1": 0.9574468085106383,
+          "n": 47
+        },
+        "Factual": {
+          "f1": 0.0,
+          "n": 32
+        },
+        "Inferential": {
+          "f1": 0.0,
+          "n": 13
+        },
+        "Multi-hop": {
+          "f1": 0.0,
+          "n": 70
+        },
+        "Temporal": {
+          "f1": 0.0,
+          "n": 37
+        }
+      },
+      "total_tokens": 2574696,
+      "proxy_calls": 60,
+      "pi_calls": 19,
+      "wall_seconds": 562.2,
+      "qa_failed": 199,
+      "ingest_failed": 0,
+      "mock": false,
+      "model": "deepseek-v4.1-flash"
+    }
+  ],
+  "experience_transfer": {
+    "pi_agents_md": {
+      "train_pass": 4,
+      "test_pass": 4,
+      "n_pairs": 4
+    },
+    "pi_grow_lite": {
+      "train_pass": 4,
+      "test_pass": 4,
+      "n_pairs": 4
+    },
+    "pi_native": {
+      "train_pass": 4,
+      "test_pass": 4,
+      "n_pairs": 4
+    }
+  },
+  "mock_systems_excluded": [],
+  "invalid_systems_excluded": {}
+}

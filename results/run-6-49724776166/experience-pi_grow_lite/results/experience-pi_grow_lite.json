@@ -1,0 +1,167 @@
+{
+  "kind": "experience_transfer",
+  "system": "pi_grow_lite",
+  "model": "deepseek-v4.1-flash",
+  "wall_seconds": 226.036,
+  "pairs": [
+    {
+      "pair": "shared-mutable-state",
+      "system": "pi_grow_lite",
+      "train_pass": true,
+      "train_detail": "ok",
+      "train_error": "",
+      "test_pass": true,
+      "test_detail": "ok",
+      "test_error": "",
+      "phases": {
+        "train": {
+          "pi_calls": 1,
+          "ok": 1,
+          "failed": 0,
+          "seconds": 14.714
+        },
+        "feedback": {
+          "pi_calls": 1,
+          "ok": 1,
+          "failed": 0,
+          "seconds": 8.78
+        },
+        "test": {
+          "pi_calls": 1,
+          "ok": 1,
+          "failed": 0,
+          "seconds": 16.678
+        }
+      },
+      "proxy_usage_delta": {
+        "calls": 10,
+        "input_tokens": 25171,
+        "output_tokens": 828,
+        "total_tokens": 25999,
+        "latency_ms_total": 39142,
+        "mock": false,
+        "budget_exceeded": false
+      }
+    },
+    {
+      "pair": "date-boundary",
+      "system": "pi_grow_lite",
+      "train_pass": true,
+      "train_detail": "ok",
+      "train_error": "",
+      "test_pass": true,
+      "test_detail": "ok",
+      "test_error": "",
+      "phases": {
+        "train": {
+          "pi_calls": 1,
+          "ok": 1,
+          "failed": 0,
+          "seconds": 16.991
+        },
+        "feedback": {
+          "pi_calls": 1,
+          "ok": 1,
+          "failed": 0,
+          "seconds": 10.015
+        },
+        "test": {
+          "pi_calls": 1,
+          "ok": 1,
+          "failed": 0,
+          "seconds": 19.558
+        }
+      },
+      "proxy_usage_delta": {
+        "calls": 10,
+        "input_tokens": 25579,
+        "output_tokens": 1049,
+        "total_tokens": 26628,
+        "latency_ms_total": 45535,
+        "mock": false,
+        "budget_exceeded": false
+      }
+    },
+    {
+      "pair": "float-money",
+      "system": "pi_grow_lite",
+      "train_pass": true,
+      "train_detail": "ok",
+      "train_error": "",
+      "test_pass": true,
+      "test_detail": "ok",
+      "test_error": "",
+      "phases": {
+        "train": {
+          "pi_calls": 1,
+          "ok": 1,
+          "failed": 0,
+          "seconds": 31.205
+        },
+        "feedback": {
+          "pi_calls": 1,
+          "ok": 1,
+          "failed": 0,
+          "seconds": 12.186
+        },
+        "test": {
+          "pi_calls": 1,
+          "ok": 1,
+          "failed": 0,
+          "seconds": 31.977
+        }
+      },
+      "proxy_usage_delta": {
+        "calls": 12,
+        "input_tokens": 32559,
+        "output_tokens": 1658,
+        "total_tokens": 34217,
+        "latency_ms_total": 74334,
+        "mock": false,
+        "budget_exceeded": false
+      }
+    },
+    {
+      "pair": "order-preserving-dedupe",
+      "system": "pi_grow_lite",
+      "train_pass": true,
+      "train_detail": "ok",
+      "train_error": "",
+      "test_pass": true,
+      "test_detail": "ok",
+      "test_error": "",
+      "phases": {
+        "train": {
+          "pi_calls": 1,
+          "ok": 1,
+          "failed": 0,
+          "seconds": 24.001
+        },
+        "feedback": {
+          "pi_calls": 1,
+          "ok": 1,
+          "failed": 0,
+          "seconds": 16.125
+        },
+        "test": {
+          "pi_calls": 1,
+          "ok": 1,
+          "failed": 0,
+          "seconds": 23.692
+        }
+      },
+      "proxy_usage_delta": {
+        "calls": 9,
+        "input_tokens": 22934,
+        "output_tokens": 957,
+        "total_tokens": 23891,
+        "latency_ms_total": 62807,
+        "mock": false,
+        "budget_exceeded": false
+      }
+    }
+  ],
+  "train_pass": 4,
+  "test_pass": 4,
+  "n_pairs": 4
+}

@@ -1,0 +1,1 @@
+{"mock": false, "calls": 60, "input_tokens": 2534249, "output_tokens": 40447, "total_tokens": 2574696, "latency_ms_total": 554245, "budget": 2500000, "max_calls": 2000, "budget_exceeded": false, "embeddings_calls": 0, "embeddings_supported": null, "model": "deepseek-v4.1-flash"}

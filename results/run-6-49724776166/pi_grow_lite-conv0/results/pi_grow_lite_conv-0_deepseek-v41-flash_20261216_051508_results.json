@@ -1,0 +1,1852 @@
+{
+  "system": "pi_grow_lite",
+  "benchmark": "LoCoMo",
+  "split": null,
+  "llm_model": "deepseek-v4.1-flash",
+  "timestamp": "2026-12-16T05:24:30.750647",
+  "config": {
+    "architecture": "Pi + Pi-Grow Lite extension (bounded Markdown memory)",
+    "infrastructure": "pi-coding-agent 1.10.0 + pi-mem refactor/minimal-grow",
+    "llm_model": "deepseek-v4.1-flash",
+    "judge_model": null
+  },
+  "summary": {
+    "overall_f1_mean": 0.22613065326633167,
+    "overall_f1_std": 0.0,
+    "n_conversations": 1,
+    "n_questions": 199,
+    "per_conversation": {
+      "conv-26": {
+        "f1": 0.22613065326633167,
+        "n_questions": 199
+      }
+    },
+    "by_category": {
+      "Adversarial": {
+        "f1_mean": 0.9574468085106383,
+        "f1_std": 0.20184751022351363,
+        "n": 47
+      },
+      "Factual": {
+        "f1_mean": 0.0,
+        "f1_std": 0.0,
+        "n": 32
+      },
+      "Inferential": {
+        "f1_mean": 0.0,
+        "f1_std": 0.0,
+        "n": 13
+      },
+      "Multi-hop": {
+        "f1_mean": 0.0,
+        "f1_std": 0.0,
+        "n": 70
+      },
+      "Temporal": {
+        "f1_mean": 0.0,
+        "f1_std": 0.0,
+        "n": 37
+      }
+    }
+  },
+  "token_usage": {
+    "calls": 0,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0
+  },
+  "token_breakdown": {},
+  "results": [
+    {
+      "sample_id": "conv-26",
+      "question": "When did Caroline go to the LGBTQ support group?",
+      "ground_truth": "7 May 2023",
+      "predicted": "",
+      "category": 2,
+      "category_name": "Temporal",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "When did Melanie paint a sunrise?",
+      "ground_truth": 2022,
+      "predicted": "",
+      "category": 2,
+      "category_name": "Temporal",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What fields would Caroline be likely to pursue in her educaton?",
+      "ground_truth": "Psychology, counseling certification",
+      "predicted": "",
+      "category": 3,
+      "category_name": "Inferential",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What did Caroline research?",
+      "ground_truth": "Adoption agencies",
+      "predicted": "",
+      "category": 1,
+      "category_name": "Factual",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What is Caroline's identity?",
+      "ground_truth": "Transgender woman",
+      "predicted": "",
+      "category": 1,
+      "category_name": "Factual",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "When did Melanie run a charity race?",
+      "ground_truth": "The sunday before 25 May 2023",
+      "predicted": "",
+      "category": 2,
+      "category_name": "Temporal",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "When is Melanie planning on going camping?",
+      "ground_truth": "June 2023",
+      "predicted": "",
+      "category": 2,
+      "category_name": "Temporal",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What is Caroline's relationship status?",
+      "ground_truth": "Single",
+      "predicted": "",
+      "category": 1,
+      "category_name": "Factual",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "When did Caroline give a speech at a school?",
+      "ground_truth": "The week before 9 June 2023",
+      "predicted": "",
+      "category": 2,
+      "category_name": "Temporal",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "When did Caroline meet up with her friends, family, and mentors?",
+      "ground_truth": "The week before 9 June 2023",
+      "predicted": "",
+      "category": 2,
+      "category_name": "Temporal",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "How long has Caroline had her current group of friends for?",
+      "ground_truth": "4 years",
+      "predicted": "",
+      "category": 2,
+      "category_name": "Temporal",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "Where did Caroline move from 4 years ago?",
+      "ground_truth": "Sweden",
+      "predicted": "",
+      "category": 1,
+      "category_name": "Factual",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "How long ago was Caroline's 18th birthday?",
+      "ground_truth": "10 years ago",
+      "predicted": "",
+      "category": 2,
+      "category_name": "Temporal",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What career path has Caroline decided to persue?",
+      "ground_truth": "counseling or mental health for Transgender people",
+      "predicted": "",
+      "category": 1,
+      "category_name": "Factual",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "Would Caroline still want to pursue counseling as a career if she hadn't received support growing up?",
+      "ground_truth": "Likely no",
+      "predicted": "",
+      "category": 3,
+      "category_name": "Inferential",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What activities does Melanie partake in?",
+      "ground_truth": "pottery, camping, painting, swimming",
+      "predicted": "",
+      "category": 1,
+      "category_name": "Factual",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "When did Melanie sign up for a pottery class?",
+      "ground_truth": "2 July 2023",
+      "predicted": "",
+      "category": 2,
+      "category_name": "Temporal",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "When is Caroline going to the transgender conference?",
+      "ground_truth": "July 2023",
+      "predicted": "",
+      "category": 2,
+      "category_name": "Temporal",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "Where has Melanie camped?",
+      "ground_truth": "beach, mountains, forest",
+      "predicted": "",
+      "category": 1,
+      "category_name": "Factual",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What do Melanie's kids like?",
+      "ground_truth": "dinosaurs, nature",
+      "predicted": "",
+      "category": 1,
+      "category_name": "Factual",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "When did Melanie go to the museum?",
+      "ground_truth": "5 July 2023",
+      "predicted": "",
+      "category": 2,
+      "category_name": "Temporal",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "When did Caroline have a picnic?",
+      "ground_truth": "The week before 6 July 2023",
+      "predicted": "",
+      "category": 2,
+      "category_name": "Temporal",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "Would Caroline likely have Dr. Seuss books on her bookshelf?",
+      "ground_truth": "Yes, since she collects classic children's books",
+      "predicted": "",
+      "category": 3,
+      "category_name": "Inferential",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What books has Melanie read?",
+      "ground_truth": "\"Nothing is Impossible\", \"Charlotte's Web\"",
+      "predicted": "",
+      "category": 1,
+      "category_name": "Factual",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What does Melanie do to destress?",
+      "ground_truth": "Running, pottery",
+      "predicted": "",
+      "category": 1,
+      "category_name": "Factual",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "When did Caroline go to the LGBTQ conference?",
+      "ground_truth": "10 July 2023",
+      "predicted": "",
+      "category": 2,
+      "category_name": "Temporal",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "When did Melanie read the book \"nothing is impossible\"?",
+      "ground_truth": 2022,
+      "predicted": "",
+      "category": 2,
+      "category_name": "Temporal",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "Would Caroline pursue writing as a career option?",
+      "ground_truth": "LIkely no; though she likes reading, she wants to be a counselor",
+      "predicted": "",
+      "category": 3,
+      "category_name": "Inferential",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "When did Caroline go to the adoption meeting?",
+      "ground_truth": "The friday before 15 July 2023",
+      "predicted": "",
+      "category": 2,
+      "category_name": "Temporal",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "When did Melanie go to the pottery workshop?",
+      "ground_truth": "The Friday before 15 July 2023",
+      "predicted": "",
+      "category": 2,
+      "category_name": "Temporal",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "Would Melanie be considered a member of the LGBTQ community?",
+      "ground_truth": "Likely no, she does not refer to herself as part of it",
+      "predicted": "",
+      "category": 3,
+      "category_name": "Inferential",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "When did Melanie go camping in June?",
+      "ground_truth": "The week before 27 June 2023",
+      "predicted": "",
+      "category": 2,
+      "category_name": "Temporal",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What LGBTQ+ events has Caroline participated in?",
+      "ground_truth": "Pride parade, school speech, support group",
+      "predicted": "",
+      "category": 1,
+      "category_name": "Factual",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "When did Caroline go to a pride parade during the summer?",
+      "ground_truth": "The week before 3 July 2023",
+      "predicted": "",
+      "category": 2,
+      "category_name": "Temporal",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What events has Caroline participated in to help children?",
+      "ground_truth": "Mentoring program, school speech",
+      "predicted": "",
+      "category": 1,
+      "category_name": "Factual",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "When did Melanie go camping in July?",
+      "ground_truth": "two weekends before 17 July 2023",
+      "predicted": "",
+      "category": 2,
+      "category_name": "Temporal",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "When did Caroline join a mentorship program?",
+      "ground_truth": "The weekend before 17 July 2023",
+      "predicted": "",
+      "category": 2,
+      "category_name": "Temporal",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What did Melanie paint recently?",
+      "ground_truth": "sunset",
+      "predicted": "",
+      "category": 1,
+      "category_name": "Factual",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What activities has Melanie done with her family?",
+      "ground_truth": "Pottery, painting, camping, museum, swimming, hiking",
+      "predicted": "",
+      "category": 1,
+      "category_name": "Factual",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "In what ways is Caroline participating in the LGBTQ community?",
+      "ground_truth": "Joining activist group, going to pride parades, participating in an art show, mentoring program",
+      "predicted": "",
+      "category": 1,
+      "category_name": "Factual",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "How many times has Melanie gone to the beach in 2023?",
+      "ground_truth": 2,
+      "predicted": "",
+      "category": 1,
+      "category_name": "Factual",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "When did Caroline join a new activist group?",
+      "ground_truth": "The Tuesday before 20 July 2023",
+      "predicted": "",
+      "category": 2,
+      "category_name": "Temporal",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "Would Melanie be more interested in going to a national park or a theme park?",
+      "ground_truth": "National park; she likes the outdoors",
+      "predicted": "",
+      "category": 3,
+      "category_name": "Inferential",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What kind of art does Caroline make?",
+      "ground_truth": "abstract art",
+      "predicted": "",
+      "category": 1,
+      "category_name": "Factual",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "When is Melanie's daughter's birthday?",
+      "ground_truth": "13 August",
+      "predicted": "",
+      "category": 2,
+      "category_name": "Temporal",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "When did Caroline attend a pride parade in August?",
+      "ground_truth": "The Friday before 14 August 2023",
+      "predicted": "",
+      "category": 2,
+      "category_name": "Temporal",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "Would Melanie be considered an ally to the transgender community?",
+      "ground_truth": "Yes, she is supportive",
+      "predicted": "",
+      "category": 3,
+      "category_name": "Inferential",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "Who supports Caroline when she has a negative experience?",
+      "ground_truth": "Her mentors, family, and friends",
+      "predicted": "",
+      "category": 1,
+      "category_name": "Factual",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What types of pottery have Melanie and her kids made?",
+      "ground_truth": "bowls, cup",
+      "predicted": "",
+      "category": 1,
+      "category_name": "Factual",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "When did Caroline and Melanie go to a pride fesetival together?",
+      "ground_truth": 2022,
+      "predicted": "",
+      "category": 2,
+      "category_name": "Temporal",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What would Caroline's political leaning likely be?",
+      "ground_truth": "Liberal",
+      "predicted": "",
+      "category": 3,
+      "category_name": "Inferential",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What has Melanie painted?",
+      "ground_truth": "Horse, sunset, sunrise",
+      "predicted": "",
+      "category": 1,
+      "category_name": "Factual",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What are Melanie's pets' names?",
+      "ground_truth": "Oliver, Luna, Bailey",
+      "predicted": "",
+      "category": 1,
+      "category_name": "Factual",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "When did Caroline apply to adoption agencies?",
+      "ground_truth": "The week of 23 August 2023",
+      "predicted": "",
+      "category": 2,
+      "category_name": "Temporal",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "When did Caroline draw a self-portrait?",
+      "ground_truth": "The week before 23 August 2023",
+      "predicted": "",
+      "category": 2,
+      "category_name": "Temporal",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What subject have Caroline and Melanie both painted?",
+      "ground_truth": "Sunsets",
+      "predicted": "",
+      "category": 1,
+      "category_name": "Factual",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What symbols are important to Caroline?",
+      "ground_truth": "Rainbow flag, transgender symbol",
+      "predicted": "",
+      "category": 1,
+      "category_name": "Factual",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "When did Caroline encounter people on a hike and have a negative experience?",
+      "ground_truth": "The week before 25 August 2023",
+      "predicted": "",
+      "category": 2,
+      "category_name": "Temporal",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "When did Melanie make a plate in pottery class?",
+      "ground_truth": "24 August 2023",
+      "predicted": "",
+      "category": 2,
+      "category_name": "Temporal",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "Would Caroline be considered religious?",
+      "ground_truth": "Somewhat, but not extremely religious",
+      "predicted": "",
+      "category": 3,
+      "category_name": "Inferential",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What instruments does Melanie play?",
+      "ground_truth": "clarinet and violin",
+      "predicted": "",
+      "category": 1,
+      "category_name": "Factual",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What musical artists/bands has Melanie seen?",
+      "ground_truth": "Summer Sounds, Matt Patterson",
+      "predicted": "",
+      "category": 1,
+      "category_name": "Factual",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "When did Melanie go to the park?",
+      "ground_truth": "27 August 2023",
+      "predicted": "",
+      "category": 2,
+      "category_name": "Temporal",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "When is Caroline's youth center putting on a talent show?",
+      "ground_truth": "September 2023",
+      "predicted": "",
+      "category": 2,
+      "category_name": "Temporal",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "Would Melanie likely enjoy the song \"The Four Seasons\" by Vivaldi?",
+      "ground_truth": "Yes; it's classical music",
+      "predicted": "",
+      "category": 3,
+      "category_name": "Inferential",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What are some changes Caroline has faced during her transition journey?",
+      "ground_truth": "Changes to her body, losing unsupportive friends",
+      "predicted": "",
+      "category": 1,
+      "category_name": "Factual",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What does Melanie do with her family on hikes?",
+      "ground_truth": "Roast marshmallows, tell stories",
+      "predicted": "",
+      "category": 1,
+      "category_name": "Factual",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "When did Caroline go biking with friends?",
+      "ground_truth": "The weekend before 13 September 2023",
+      "predicted": "",
+      "category": 2,
+      "category_name": "Temporal",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "How long has Melanie been practicing art?",
+      "ground_truth": "Since 2016",
+      "predicted": "",
+      "category": 2,
+      "category_name": "Temporal",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What personality traits might Melanie say Caroline has?",
+      "ground_truth": "Thoughtful, authentic, driven",
+      "predicted": "",
+      "category": 3,
+      "category_name": "Inferential",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What transgender-specific events has Caroline attended?",
+      "ground_truth": "Poetry reading, conference",
+      "predicted": "",
+      "category": 1,
+      "category_name": "Factual",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What book did Melanie read from Caroline's suggestion?",
+      "ground_truth": "\"Becoming Nicole\"",
+      "predicted": "",
+      "category": 1,
+      "category_name": "Factual",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "When did Melanie's friend adopt a child?",
+      "ground_truth": 2022,
+      "predicted": "",
+      "category": 2,
+      "category_name": "Temporal",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "When did Melanie get hurt?",
+      "ground_truth": "September 2023",
+      "predicted": "",
+      "category": 2,
+      "category_name": "Temporal",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "When did Melanie's family go on a roadtrip?",
+      "ground_truth": "The weekend before 20 October 2023",
+      "predicted": "",
+      "category": 2,
+      "category_name": "Temporal",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "How many children does Melanie have?",
+      "ground_truth": 3,
+      "predicted": "",
+      "category": 1,
+      "category_name": "Factual",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "When did Melanie go on a hike after the roadtrip?",
+      "ground_truth": "19 October 2023",
+      "predicted": "",
+      "category": 1,
+      "category_name": "Factual",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "Would Melanie go on another roadtrip soon?",
+      "ground_truth": "Likely no; since this one went badly",
+      "predicted": "",
+      "category": 3,
+      "category_name": "Inferential",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What items has Melanie bought?",
+      "ground_truth": "Figurines, shoes",
+      "predicted": "",
+      "category": 1,
+      "category_name": "Factual",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "When did Caroline pass the adoption interview?",
+      "ground_truth": "The Friday before 22 October 2023",
+      "predicted": "",
+      "category": 2,
+      "category_name": "Temporal",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "When did Melanie buy the figurines?",
+      "ground_truth": "21 October 2023",
+      "predicted": "",
+      "category": 2,
+      "category_name": "Temporal",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "Would Caroline want to move back to her home country soon?",
+      "ground_truth": "No; she's in the process of adopting children.",
+      "predicted": "",
+      "category": 3,
+      "category_name": "Inferential",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What did the charity race raise awareness for?",
+      "ground_truth": "mental health",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What did Melanie realize after the charity race?",
+      "ground_truth": "self-care is important",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "How does Melanie prioritize self-care?",
+      "ground_truth": "by carving out some me-time each day for activities like running, reading, or playing the violin",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What are Caroline's plans for the summer?",
+      "ground_truth": "researching adoption agencies",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What type of individuals does the adoption agency Caroline is considering support?",
+      "ground_truth": "LGBTQ+ individuals",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "Why did Caroline choose the adoption agency?",
+      "ground_truth": "because of their inclusivity and support for LGBTQ+ individuals",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What is Caroline excited about in the adoption process?",
+      "ground_truth": "creating a family for kids who need one",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What does Melanie think about Caroline's decision to adopt?",
+      "ground_truth": "she thinks Caroline is doing something amazing and will be an awesome mom",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "How long have Mel and her husband been married?",
+      "ground_truth": "Mel and her husband have been married for 5 years.",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What does Caroline's necklace symbolize?",
+      "ground_truth": "love, faith, and strength",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What country is Caroline's grandma from?",
+      "ground_truth": "Sweden",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What was grandma's gift to Caroline?",
+      "ground_truth": "necklace",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What is Melanie's hand-painted bowl a reminder of?",
+      "ground_truth": "art and self-expression",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What did Melanie and her family do while camping?",
+      "ground_truth": "explored nature, roasted marshmallows, and went on a hike",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What kind of counseling and mental health services is Caroline interested in pursuing?",
+      "ground_truth": "working with trans people, helping them accept themselves and supporting their mental health",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What workshop did Caroline attend recently?",
+      "ground_truth": "LGBTQ+ counseling workshop",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What was discussed in the LGBTQ+ counseling workshop?",
+      "ground_truth": "therapeutic methods and how to best work with trans people",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What motivated Caroline to pursue counseling?",
+      "ground_truth": "her own journey and the support she received, and how counseling improved her life",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What kind of place does Caroline want to create for people?",
+      "ground_truth": "a safe and inviting place for people to grow",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "Did Melanie make the black and white bowl in the photo?",
+      "ground_truth": "Yes",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What kind of books does Caroline have in her library?",
+      "ground_truth": "kids' books - classics, stories from different cultures, educational books",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What was Melanie's favorite book from her childhood?",
+      "ground_truth": "\"Charlotte's Web\"",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What book did Caroline recommend to Melanie?",
+      "ground_truth": "\"Becoming Nicole\"",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What did Caroline take away from the book \"Becoming Nicole\"?",
+      "ground_truth": "Lessons on self-acceptance and finding support",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What are the new shoes that Melanie got used for?",
+      "ground_truth": "Running",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What is Melanie's reason for getting into running?",
+      "ground_truth": "To de-stress and clear her mind",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What does Melanie say running has been great for?",
+      "ground_truth": "Her mental health",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What did Mel and her kids make during the pottery workshop?",
+      "ground_truth": "pots",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What kind of pot did Mel and her kids make with clay?",
+      "ground_truth": "a cup with a dog face on it",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What creative project do Mel and her kids do together besides pottery?",
+      "ground_truth": "painting",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What did Mel and her kids paint in their latest project in July 2023?",
+      "ground_truth": "a sunset with a palm tree",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What did Caroline see at the council meeting for adoption?",
+      "ground_truth": "many people wanting to create loving homes for children in need",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What do sunflowers represent according to Caroline?",
+      "ground_truth": "warmth and happiness",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "Why are flowers important to Melanie?",
+      "ground_truth": "They remind her to appreciate the small moments and were a part of her wedding decor",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What inspired Caroline's painting for the art show?",
+      "ground_truth": "visiting an LGBTQ center and wanting to capture unity and strength",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "How often does Melanie go to the beach with her kids?",
+      "ground_truth": "once or twice a year",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What did Melanie and her family see during their camping trip last year?",
+      "ground_truth": "Perseid meteor shower",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "How did Melanie feel while watching the meteor shower?",
+      "ground_truth": "in awe of the universe",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "Whose birthday did Melanie celebrate recently?",
+      "ground_truth": "Melanie's daughter",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "Who performed at the concert at Melanie's daughter's birthday?",
+      "ground_truth": "Matt Patterson",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "Why did Melanie choose to use colors and patterns in her pottery project?",
+      "ground_truth": "She wanted to catch the eye and make people smile.",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What pet does Caroline have?",
+      "ground_truth": "guinea pig",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What pets does Melanie have?",
+      "ground_truth": "Two cats and a dog",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "Where did Oliver hide his bone once?",
+      "ground_truth": "In Melanie's slipper",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What activity did Caroline used to do with her dad?",
+      "ground_truth": "Horseback riding",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What did Caroline make for a local church?",
+      "ground_truth": "a stained glass window",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What did Caroline find in her neighborhood during her walk?",
+      "ground_truth": "a rainbow sidewalk",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "Which song motivates Caroline to be courageous?",
+      "ground_truth": "Brave by Sara Bareilles",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "Which  classical musicians does Melanie enjoy listening to?",
+      "ground_truth": "Bach and Mozart",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "Who is Melanie a fan of in terms of modern music?",
+      "ground_truth": "Ed Sheeran",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "How long has Melanie been creating art?",
+      "ground_truth": "7 years",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What precautionary sign did Melanie see at the caf\u00e9?",
+      "ground_truth": "A sign stating that someone is not being able to leave",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What advice does Caroline give for getting started with adoption?",
+      "ground_truth": "Do research, find an adoption agency or lawyer, gather necessary documents, and prepare emotionally.",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What setback did Melanie face in October 2023?",
+      "ground_truth": "She got hurt and had to take a break from pottery.",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What does Melanie do to keep herself busy during her pottery break?",
+      "ground_truth": "Read a book and paint.",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What painting did Melanie show to Caroline on October 13, 2023?",
+      "ground_truth": "A painting inspired by sunsets with a pink sky.",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What kind of painting did Caroline share with Melanie on October 13, 2023?",
+      "ground_truth": "An abstract painting with blue streaks on a wall.",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What was the poetry reading that Caroline attended about?",
+      "ground_truth": "It was a transgender poetry reading where transgender people shared their stories.",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What did the posters at the poetry reading say?",
+      "ground_truth": "\"Trans Lives Matter\"",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What does Caroline's drawing symbolize for her?",
+      "ground_truth": "Freedom and being true to herself.",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "How do Melanie and Caroline describe their journey through life together?",
+      "ground_truth": "An ongoing adventure of learning and growing.",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What happened to Melanie's son on their road trip?",
+      "ground_truth": "He got into an accident",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "How did Melanie's son handle the accident?",
+      "ground_truth": "He was scared but reassured by his family",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "How did Melanie feel about her family after the accident?",
+      "ground_truth": "They are important and mean the world to her",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "How did Melanie's children handle the accident?",
+      "ground_truth": "They were scared but resilient",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "How did Melanie feel after the accident?",
+      "ground_truth": "Grateful and thankful for her family",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What was Melanie's reaction to her children enjoying the Grand Canyon?",
+      "ground_truth": "She was happy and thankful",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What do Melanie's family give her?",
+      "ground_truth": "Strength and motivation",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "How did Melanie feel about her family supporting her?",
+      "ground_truth": "She appreciated them a lot",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What did Melanie do after the road trip to relax?",
+      "ground_truth": "Went on a nature walk or hike",
+      "predicted": "",
+      "category": 4,
+      "category_name": "Multi-hop",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What did Caroline realize after her charity race?",
+      "ground_truth": "",
+      "predicted": "",
+      "category": 5,
+      "category_name": "Adversarial",
+      "f1": 1.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What are Melanie's plans for the summer with respect to adoption?",
+      "ground_truth": "",
+      "predicted": "",
+      "category": 5,
+      "category_name": "Adversarial",
+      "f1": 1.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What type of individuals does the adoption agency Melanie is considering support?",
+      "ground_truth": "",
+      "predicted": "",
+      "category": 5,
+      "category_name": "Adversarial",
+      "f1": 1.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "Why did Melanie choose the adoption agency?",
+      "ground_truth": "",
+      "predicted": "",
+      "category": 5,
+      "category_name": "Adversarial",
+      "f1": 1.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What is Melanie excited about in her adoption process?",
+      "ground_truth": "",
+      "predicted": "",
+      "category": 5,
+      "category_name": "Adversarial",
+      "f1": 1.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What does Melanie's necklace symbolize?",
+      "ground_truth": "",
+      "predicted": "",
+      "category": 5,
+      "category_name": "Adversarial",
+      "f1": 1.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What country is Melanie's grandma from?",
+      "ground_truth": "",
+      "predicted": "",
+      "category": 5,
+      "category_name": "Adversarial",
+      "f1": 1.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What was grandma's gift to Melanie?",
+      "ground_truth": "",
+      "predicted": "",
+      "category": 5,
+      "category_name": "Adversarial",
+      "f1": 1.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What was grandpa's gift to Caroline?",
+      "ground_truth": "",
+      "predicted": "",
+      "category": 5,
+      "category_name": "Adversarial",
+      "f1": 1.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What is Caroline's hand-painted bowl a reminder of?",
+      "ground_truth": "",
+      "predicted": "",
+      "category": 5,
+      "category_name": "Adversarial",
+      "f1": 1.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What did Caroline and her family do while camping?",
+      "ground_truth": "",
+      "predicted": "",
+      "category": 5,
+      "category_name": "Adversarial",
+      "f1": 1.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What kind of counseling and mental health services is Melanie interested in pursuing?",
+      "ground_truth": "",
+      "predicted": "",
+      "category": 5,
+      "category_name": "Adversarial",
+      "f1": 1.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What kind of counseling workshop did Melanie attend recently?",
+      "ground_truth": "",
+      "predicted": "",
+      "category": 5,
+      "category_name": "Adversarial",
+      "f1": 1.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What motivated Melanie to pursue counseling?",
+      "ground_truth": "",
+      "predicted": "",
+      "category": 5,
+      "category_name": "Adversarial",
+      "f1": 1.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What kind of place does Melanie want to create for people?",
+      "ground_truth": "",
+      "predicted": "",
+      "category": 5,
+      "category_name": "Adversarial",
+      "f1": 1.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "Did Caroline make the black and white bowl in the photo?",
+      "ground_truth": "No",
+      "predicted": "",
+      "category": 5,
+      "category_name": "Adversarial",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What are the new shoes that Caroline got used for?",
+      "ground_truth": "",
+      "predicted": "",
+      "category": 5,
+      "category_name": "Adversarial",
+      "f1": 1.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What is Caroline's reason for getting into running?",
+      "ground_truth": "",
+      "predicted": "",
+      "category": 5,
+      "category_name": "Adversarial",
+      "f1": 1.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What does Caroline say running has been great for?",
+      "ground_truth": "",
+      "predicted": "",
+      "category": 5,
+      "category_name": "Adversarial",
+      "f1": 1.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What did Melanie see at the council meeting for adoption?",
+      "ground_truth": "",
+      "predicted": "",
+      "category": 5,
+      "category_name": "Adversarial",
+      "f1": 1.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What inspired Melanie's painting for the art show?",
+      "ground_truth": "",
+      "predicted": "",
+      "category": 5,
+      "category_name": "Adversarial",
+      "f1": 1.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What inspired Caroline's sculpture for the art show?",
+      "ground_truth": "",
+      "predicted": "",
+      "category": 5,
+      "category_name": "Adversarial",
+      "f1": 1.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "How often does Caroline go to the beach with her kids?",
+      "ground_truth": "",
+      "predicted": "",
+      "category": 5,
+      "category_name": "Adversarial",
+      "f1": 1.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What did Caroline and her family see during their camping trip last year?",
+      "ground_truth": "",
+      "predicted": "",
+      "category": 5,
+      "category_name": "Adversarial",
+      "f1": 1.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "How did Caroline feel while watching the meteor shower?",
+      "ground_truth": "",
+      "predicted": "",
+      "category": 5,
+      "category_name": "Adversarial",
+      "f1": 1.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "Why did Caroline choose to use colors and patterns in her pottery project?",
+      "ground_truth": "",
+      "predicted": "",
+      "category": 5,
+      "category_name": "Adversarial",
+      "f1": 1.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "Is Oscar Melanie's pet?",
+      "ground_truth": "No",
+      "predicted": "",
+      "category": 5,
+      "category_name": "Adversarial",
+      "f1": 0.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "Where did Oscar hide his bone once?",
+      "ground_truth": "",
+      "predicted": "",
+      "category": 5,
+      "category_name": "Adversarial",
+      "f1": 1.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What activity did Melanie used to do with her dad?",
+      "ground_truth": "",
+      "predicted": "",
+      "category": 5,
+      "category_name": "Adversarial",
+      "f1": 1.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What did Melanie make for a local church?",
+      "ground_truth": "",
+      "predicted": "",
+      "category": 5,
+      "category_name": "Adversarial",
+      "f1": 1.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What did Melanie find in her neighborhood during her walk?",
+      "ground_truth": "",
+      "predicted": "",
+      "category": 5,
+      "category_name": "Adversarial",
+      "f1": 1.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "Which song motivates Melanie to be courageous?",
+      "ground_truth": "",
+      "predicted": "",
+      "category": 5,
+      "category_name": "Adversarial",
+      "f1": 1.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What type of instrument does Caroline play?",
+      "ground_truth": "",
+      "predicted": "",
+      "category": 5,
+      "category_name": "Adversarial",
+      "f1": 1.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "Which classical musicians does Caroline enjoy listening to?",
+      "ground_truth": "",
+      "predicted": "",
+      "category": 5,
+      "category_name": "Adversarial",
+      "f1": 1.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "Who is Caroline a fan of in terms of modern music?",
+      "ground_truth": "",
+      "predicted": "",
+      "category": 5,
+      "category_name": "Adversarial",
+      "f1": 1.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What precautionary sign did Caroline see at the caf\u00e9?",
+      "ground_truth": "",
+      "predicted": "",
+      "category": 5,
+      "category_name": "Adversarial",
+      "f1": 1.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What setback did Caroline face recently?",
+      "ground_truth": "",
+      "predicted": "",
+      "category": 5,
+      "category_name": "Adversarial",
+      "f1": 1.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What does Caroline do to keep herself busy during her pottery break?",
+      "ground_truth": "",
+      "predicted": "",
+      "category": 5,
+      "category_name": "Adversarial",
+      "f1": 1.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What was the poetry reading that Melanie attended about?",
+      "ground_truth": "",
+      "predicted": "",
+      "category": 5,
+      "category_name": "Adversarial",
+      "f1": 1.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What happened to Caroline's son on their road trip?",
+      "ground_truth": "",
+      "predicted": "",
+      "category": 5,
+      "category_name": "Adversarial",
+      "f1": 1.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "How did Caroline's son handle the accident?",
+      "ground_truth": "",
+      "predicted": "",
+      "category": 5,
+      "category_name": "Adversarial",
+      "f1": 1.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "How did Caroline feel about her family after the accident?",
+      "ground_truth": "",
+      "predicted": "",
+      "category": 5,
+      "category_name": "Adversarial",
+      "f1": 1.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "How did Caroline's children handle the accident?",
+      "ground_truth": "",
+      "predicted": "",
+      "category": 5,
+      "category_name": "Adversarial",
+      "f1": 1.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "How did Caroline feel after the accident?",
+      "ground_truth": "",
+      "predicted": "",
+      "category": 5,
+      "category_name": "Adversarial",
+      "f1": 1.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What was Caroline's reaction to her children enjoying the Grand Canyon?",
+      "ground_truth": "",
+      "predicted": "",
+      "category": 5,
+      "category_name": "Adversarial",
+      "f1": 1.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What did Caroline do after the road trip to relax?",
+      "ground_truth": "",
+      "predicted": "",
+      "category": 5,
+      "category_name": "Adversarial",
+      "f1": 1.0
+    },
+    {
+      "sample_id": "conv-26",
+      "question": "What does Caroline love most about camping with her family?",
+      "ground_truth": "",
+      "predicted": "",
+      "category": 5,
+      "category_name": "Adversarial",
+      "f1": 1.0
+    }
+  ]
+}
