@@ -1,0 +1,73 @@
+{
+  "contestant_timeout_seconds": {
+    "full": 21600,
+    "small": 3600
+  },
+  "cost_formula": "cost_points = 10 / (1 + total_tokens / reference_tokens[profile]); total_tokens = input_tokens + output_tokens as counted by the proxy. reference_tokens is fixed below before any run; the formula does not depend on other contestants.",
+  "dataset_seed": 20261216,
+  "install_probe_timeout_seconds": 600,
+  "max_calls": {
+    "full": 3000,
+    "small": 400
+  },
+  "model": "deepseek-v4.1-flash",
+  "pi": {
+    "package": "@earendil-works/pi-coding-agent",
+    "version": "1.10.0",
+    "node_requirement": ">=22.19",
+    "install_cmd": [
+      "npm",
+      "install",
+      "-g",
+      "--ignore-scripts",
+      "{package}@{version}"
+    ],
+    "command_template": [
+      "pi",
+      "--provider",
+      "growbench-proxy",
+      "--model",
+      "growbench-proxy/{model}",
+      "--mode",
+      "json",
+      "-p",
+      "{prompt}"
+    ],
+    "extension_flag": "-e",
+    "models_json": {
+      "providers": {
+        "growbench-proxy": {
+          "baseUrl": "{proxy_base_url}",
+          "api": "openai-completions",
+          "apiKey": "dummy-growbench-key",
+          "models": [
+            {
+              "id": "{model}"
+            }
+          ]
+        }
+      }
+    },
+    "notes": "baseUrl must include /v1; Pi sends stream:true so the proxy relays SSE. Local extension: pi install ./dir or pi -e ./dir per session."
+  },
+  "proxy_host": "127.0.0.1",
+  "proxy_port": 8765,
+  "reference_tokens": {
+    "full": 2000000,
+    "small": 200000
+  },
+  "session_timeout_seconds": 300,
+  "token_budget": {
+    "full": 6000000,
+    "small": 600000
+  },
+  "upstream_base_url": "https://opencode.ai/inference/go/v1",
+  "weights": {
+    "A_long_term_memory": 15,
+    "B_correction_forgetting": 15,
+    "C_experience_transfer": 25,
+    "D_coding": 20,
+    "E_anti_pollution": 15,
+    "F_cost": 10
+  }
+}

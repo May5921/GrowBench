@@ -1,0 +1,7 @@
+results/
+logs/
+report.md
+leaderboard.json
+__pycache__/
+*.pyc
+.env
