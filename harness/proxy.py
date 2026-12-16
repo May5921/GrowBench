@@ -168,6 +168,10 @@ def make_handler(state):
             req = urllib.request.Request(
                 upstream + suffix, data=json.dumps(payload).encode(), method="POST",
                 headers={"Content-Type": "application/json",
+                         # urllib's default UA (Python-urllib/x.y) is banned
+                         # by Cloudflare error 1010 in front of opencode.ai;
+                         # identify as the client we are proxying for.
+                         "User-Agent": "opencode/1.0.0 (growbench-proxy)",
                          "Authorization": "Bearer " + key,
                          "x-opencode-session": state.session,
                          "Accept": "text/event-stream" if stream else "application/json"})

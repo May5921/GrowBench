@@ -103,6 +103,31 @@ def summarize(e: dict) -> dict:
     }
 
 
+BLOCK_MARKERS = ("Sorry, you have been blocked", "cf-error-details",
+                 "error code: 1010", "Attention Required! | Cloudflare")
+
+
+def invalid_reasons(collected: dict, summaries: dict) -> dict:
+    """Fake-success guard: a run whose model calls never landed (e.g.
+    Cloudflare block page scored as predictions, tokens=0) is INVALID,
+    never ranked. Mock runs are exempt (already excluded)."""
+    out = {}
+    for name, s in summaries.items():
+        if s["mock"]:
+            continue
+        reasons = []
+        if s["n_questions"] and s["total_tokens"] == 0:
+            reasons.append("tokens=0 with %d questions answered" % s["n_questions"])
+        blocked = sum(1 for r in collected["systems"][name]["rows"]
+                      if any(m in str(r.get("predicted") or "")
+                             for m in BLOCK_MARKERS))
+        if blocked:
+            reasons.append("%d predictions are upstream block pages" % blocked)
+        if reasons:
+            out[name] = reasons
+    return out
+
+
 def failure_cases(rows: list[dict], limit: int = 5) -> list[dict]:
     worst = sorted(rows, key=lambda r: float(r.get("f1", 0)))[:limit]
     return [{"sample_id": r.get("sample_id"),
@@ -117,9 +142,11 @@ def build_report(collected: dict) -> tuple[str, dict]:
     summaries = {name: summarize(e)
                  for name, e in collected["systems"].items()
                  if e["rows"] or e["sidecars"]}
+    invalid = invalid_reasons(collected, summaries)
     ranked = sorted(
         ((n, s) for n, s in summaries.items()
-         if not s["mock"] and s["f1_conv_mean"] is not None),
+         if not s["mock"] and n not in invalid
+         and s["f1_conv_mean"] is not None),
         key=lambda kv: kv[1]["f1_conv_mean"], reverse=True)
     leaderboard = {
         "ranked_by": "LoCoMo F1 (conversation mean), MemEval scoring",
@@ -131,9 +158,15 @@ def build_report(collected: dict) -> tuple[str, dict]:
                    "n_pairs": d.get("n_pairs")}
             for name, d in collected["experience"].items()},
         "mock_systems_excluded": [n for n, s in summaries.items() if s["mock"]],
+        "invalid_systems_excluded": invalid,
     }
 
     lines = ["# GrowBench report", ""]
+    if invalid:
+        lines += ["> **INVALID RUN** — model calls did not land; excluded "
+                  "from the leaderboard: "
+                  + "; ".join("%s (%s)" % (n, ", ".join(r))
+                              for n, r in sorted(invalid.items())), ""]
     if leaderboard["mock_systems_excluded"]:
         lines += ["> MOCK run detected for: "
                   + ", ".join(leaderboard["mock_systems_excluded"])
@@ -166,7 +199,8 @@ def build_report(collected: dict) -> tuple[str, dict]:
             lines.append(
                 f"- [{case['category']}] Q: {case['question']} | "
                 f"expected: {case['ground_truth']!r} | "
-                f"predicted: {case['predicted']!r} | F1={case['f1']:.3f}")
+                f"predicted: {str(case['predicted'])[:300]!r} | "
+                f"F1={case['f1']:.3f}")
         lines.append("")
 
     if collected["experience"]:
@@ -203,6 +237,10 @@ def main(argv: list[str] | None = None) -> int:
     print(f"systems={sorted(collected['systems'])} "
           f"experience={sorted(collected['experience'])} -> "
           f"{args.out}/report.md, {args.out}/leaderboard.json")
+    invalid = leaderboard.get("invalid_systems_excluded") or {}
+    if invalid:
+        print("INVALID RUN, not ranked: %s" % invalid)
+        return 1
     return 0
 
 
