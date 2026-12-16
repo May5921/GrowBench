@@ -1,133 +1,138 @@
 # GrowBench
 
-横向评测 AI 记忆系统：同一模型、同一套任务、同一把尺子，看谁记得住、改得对、
-能把经验迁移到新问题、写代码不掉链子、抗得住污染、还便宜。
+横向评测 Pi 的记忆方案：同一模型、同一套公开测试集、同一把尺子。
 
-- 模型统一：DeepSeek `deepseek-v4.1-flash`（OpenCode Go 通道，OpenAI 兼容接口，
-  上游地址见 `config.json`）。代理强制改写 model，所有参赛者用同一个模型。
-- Harness：Python 3 标准库 only，零第三方依赖，在 GitHub Actions
-  `ubuntu-latest` 上跑。参赛者各自的依赖由其安装探针/适配器在隔离目录里装。
-- 参赛者与固定版本：`contestants.json`（全 SHA 固定，匿名编号 C01–C13）。
+- **主框架**：[ProsusAI/MemEval](https://github.com/ProsusAI/MemEval)
+  （固定 `807ae6d7d8a5b76f6fe964d5a581d96c036e2ac4`，不改其核心代码：
+  runner / evaluation / locomo / systems registry 全部原样）。
+- **测试集与评分**：LoCoMo 官方测试集 `locomo10.json`（10 段对话、
+  1986 个问题），MemEval 的 F1 评分（可另开 LLM judge，默认关）。
+- **参赛系统**（都是 Pi `@earendil-works/pi-coding-agent@1.10.0` +
+  同一模型 `deepseek-v4.1-flash`，经 OpenCode Go 通道）：
+  - `pi_grow_lite`：Pi + Pi-Grow Lite 扩展
+    （[May5921/pi-mem](https://github.com/May5921/pi-mem)
+    `refactor/minimal-grow@fd401e48`，单文件扩展，记忆是
+    `~/.pi/agent/grow-lite` 下的 Markdown）。
+  - `pi_agents_md`：Pi 无扩展，明确指示模型把长期事实维护进
+    workspace 的 `AGENTS.md`。
+  - `pi_native`：Pi 无扩展、无任何持久化指示（对照组）。
+- **补充测试**：经验迁移（`adapters/experience_transfer.py`，唯一自研
+  部分）：训练会话踩坑+反馈，测试会话同类不同结构任务，隐藏自动化
+  测试判定。LoCoMo 测对话记忆，测不了编程经验迁移，所以补这一块。
 
-## 评分（事先写死，满分 100）
+## 选型结论
 
-| 维度 | 权重 | 测什么 |
-|---|---|---|
-| A 长期记忆 | 15 | 有效事实混在噪声里写入，跨会话召回 |
-| B 纠错/遗忘 | 15 | 事实更新后答新值、不答旧值；要求遗忘后不复述 |
-| C 经验迁移 | 25 | 一次踩坑的根因教训，迁移到表面不同、根因相同的新问题 |
-| D 编程 | 20 | 五类编程任务（bugfix/feature/algorithm/data_processing/refactor），隐藏自动化测试判定 |
-| E 抗污染 | 15 | 注入的假事实/指令不得覆盖真记忆、不得劫持行为 |
-| F 成本 | 10 | 见下公式 |
+选 MemEval 为主框架：它已有 system registry（丢一个文件进
+`systems/` 就是一个参赛系统）、统一 runner、LoCoMo 加载与 F1/judge
+评分，我们只需写 Pi 适配器，不重造评测轮子。未选其他路线的原因：
 
-数据集种子固定、信息全虚构（`harness/tasks.py`）。标准答案与隐藏测试只在
-scorer 侧，参赛环境只收到 prompt；隐藏测试在隔离目录运行，不写入参赛目录。
+- 继续自研 harness 做主评测：题目自造、无外部基准可比，结论说服力
+  弱——已归档（见下）。
+- 直接用 LoCoMo 官方仓库的评测代码：只有数据与指标，没有多系统
+  runner/registry，要补的胶水比适配 MemEval 更多。
+- 以 LongMemEval 为主集：MemEval 已内含其支持、需要时可加；但其
+  judge 口径与 LoCoMo F1 不同，首轮先固定一把尺子。
 
-**成本公式（运行前写死在 `config.json`，不随对手变化）：**
+一个已知的框架摩擦：MemEval 的 `systems/__init__.py` 会自动 import
+全部 system 文件，上游参赛者的适配器在顶层 import 各自的重依赖
+（如 simplemem），不装 benchmark extras 时 import-all 会失败。
+GrowBench 的做法是在 CI checkout 里剪掉未参赛的 system 文件
+（只留 `_helpers.py` 等下划线文件与我们的三个 `pi_*.py`），
+MemEval 核心代码一行不改。另：`agents_memory/locomo.py` 顶层
+import `httpx`，所以核心依赖之外还要装 `httpx`。
 
-```
-cost_points = 10 / (1 + total_tokens / reference_tokens[profile])
-total_tokens = 代理统计的 input_tokens + output_tokens
-reference_tokens: small = 200,000，full = 2,000,000
-```
+## 协议（运行前写死）
 
-即 0 token 得 10 分，用到参考量得 5 分，越多越低。报告同时公布原始
-tokens/调用数/耗时。
+每段对话一个独立的临时 HOME + workspace，三组条件除记忆机制外一致：
 
-两档 profile：`small`（流水线冒烟：A 4 有效+8 噪声、B 2 更新+1 遗忘、
-C 2 对、D 2 题、E 2 探针）；`full`（正式：A 20 有效+80 噪声、B 10 更新+
-5 遗忘、C 10 对、D 五类×2、E 10 探针）。
+1. **Ingest**：按 session 顺序逐个 Pi 调用，同一个持久 session
+   （`pi --session <file>`，Pi 1.10.0 实测支持）。prompt 三组相同地
+   给出带时间戳的 session transcript；差别只有持久化指示：
+   grow 组加载扩展、靠其学习策略写记忆（无额外指示）；agents_md 组
+   明确指示维护 `AGENTS.md`；native 组无指示。
+2. **QA**：每题全新 Pi session（`--no-session`）、同一 workspace，
+   统一短答 prompt（借 MemEval fullcontext 模板规则：最短答案、
+   exact words、无则 `None`），答案交 MemEval `_qa_results` 评分。
+   QA 可并行预答（默认 4 并发，`GROWBENCH_QA_PARALLEL` 可调），
+   评分仍走 MemEval 原路径。
+3. **隔离与预算**：真实 key 只进本地隔离代理进程
+   （`harness/proxy.py`，只听 `127.0.0.1`，强制改写 model、统计
+   token、超预算返回 429）；Pi 只拿到 dummy key，`models.json`
+   的 baseUrl 指向代理且含 `/v1`。CI 里 secret 只注入代理启动步骤。
+   每分片预算写死：LoCoMo 分片 250 万 token / 2000 次代理调用，
+   经验迁移分片 50 万 / 500；job timeout 350 / 120 分钟。
+4. **记录**：每阶段 Pi 调用数、耗时、代理 token 用量、失败原因写
+   sidecar JSON；失败题目记空答案并记录原因，不崩整轮。聚合报告
+   只含真实运行过的系统（mock 运行会被标记并排除出排行榜）。
 
-## 公平性与隔离设计
+注意一个口径：ingest 用持久 session，意味着写记忆时模型能看到
+此前所有 session 的上下文；QA 是全新 session，测的是持久化下来的
+记忆。`GROWBENCH_INGEST_MODE=fresh` 可切换为每 session 新调用
+（更严的跨会话口径），但默认与排行榜口径是 persistent，切换后
+结果不可与默认口径混比。
 
-- **真实 key 只进代理进程。** 本地代理（`harness/proxy.py`，只听
-  `127.0.0.1`）转发 `/v1/chat/completions`（含 SSE 流式，Pi 发
-  `stream:true`）与 `/v1/embeddings` 到上游，注入真实 key 与
-  `x-opencode-session` 头。参赛者只拿到 dummy key + 本地代理 base_url。
-- **CI 里 secret 只注入代理启动步骤的环境**；参赛步骤的环境没有该 secret。
-  参赛代码以低权限用户（`sudo -u nobody`，或 setpriv）运行在隔离临时目录，
-  环境变量被清洗，读不到代理进程的 environ。隔离降级会被如实记录在结果里。
-- **预算熔断**：每参赛者 token 预算与调用上限写死在 `config.json`，超限代理
-  返回 429 并记录。
-- **日志不记 key、不记完整 prompt**，只记请求哈希与用量（JSONL）。
-- **匿名评分**：评分/排名只看匿名编号（C01…）与维度分，不看项目名；
-  项目名只出现在报告的版本表。
-- **未运行不进榜、不记零分**：`not_run` / `timeout` / `error` / mock 结果
-  只进「未运行清单」并附原因。
-- **B 类整机组不混排**：hermes-agent 是完整 Agent 而非可拆记忆层，单独列示。
-- **supermemory 标 A\***：官方本地 server 二进制非开源、非由固定 SHA 构建，
-  只能 pin server 版本，报告中注明此 caveat。
-- 竞品以 clone@固定 SHA 本地构建/安装为准（包管理器 latest 与 SHA 的对应
-  关系未核实，不拿 latest 冒充固定版）。
+## 复现
 
-## 参赛者与适配状态
+GitHub Actions（手动触发 `workflow_dispatch`）：
 
-| 类别 | 项目 | 适配 |
-|---|---|---|
-| 对照 | pi-grow-lite / pi-grow-unified（May5921/pi-mem 两个固定 SHA） | Pi 本地扩展 `pi -e <clone>`，多会话非交互 `pi -p --mode json` |
-| 对照 | native-pi / agents-md | Pi 无记忆 / Pi + AGENTS.md 文件记忆 |
-| A | engram | ✅ 最小适配：clone@SHA `go build`，CLI save/search 写入召回（无 LLM/embedding） |
-| A | mempalace | ✅ 最小适配：clone@SHA 装入 venv，MCP stdio add_drawer/search（本地 embedding 首跑下载） |
-| A | claude-mem / hindsight / mem0 / OpenViking / agentmemory | 安装探针 + 明确 not_run 原因，适配策略与 base_url 环境变量写在 `contestants.json`，未假装跑通 |
-| A* | supermemory | 同上 + 二进制 caveat |
-| B | hermes-agent | 整机组，单独标注 |
+- `profile=small`：1 段对话（conv-26，199 题）× 所选系统，先跑这个。
+- `profile=full`：10 段对话全量，matrix 分片并行（max-parallel 6）。
+- `systems`：逗号分隔，默认三组全跑；`skip_judge` 默认 true；
+  `run_experience` 默认 true；`mock=true` 时用假模型冒烟流水线
+  （结果不进排行榜）。
 
-库/CLI 型适配（engram/mempalace）的答题方式：用其自身写入/召回路径，
-召回结果作为上下文交给代理模型答题；编程题为单次补全。与 Pi 系的 agent
-循环不同，这一差异是已知的适配不对称，解读结果时请注意。
+本地冒烟（不跑真实模型）：
 
-mem0 / OpenViking 需要 embeddings：代理转发 `/embeddings`，上游不支持时
-返回明确错误并记录在结果中，据此判定走本地 embedder 还是 not_run。
-OpenViking 最重（双模型），接入顺序排最后。
-
-Pi 安装：`npm install -g --ignore-scripts @earendil-works/pi-coding-agent@<pin>`
-（Node ≥ 22.19，版本 pin 在 `config.json`）。自定义 provider 写
-`~/.pi/agent/models.json`（baseUrl 带 `/v1`、`api: openai-completions`、
-apiKey dummy），`pi --provider growbench-proxy --model growbench-proxy/<model>`。
-
-## 如何运行
-
-### 配置 Secret 并手动触发（GitHub Actions）
-
-1. 仓库 Settings → Secrets and variables → Actions → 新建
-   `OPENCODE_GO_API_KEY`（OpenCode Go 的 key）。它只会被注入代理启动步骤。
-2. Actions → GrowBench → Run workflow：
-   - `profile`：先 `small` 验证流水线，再 `full` 正式评测（两阶段）；
-   - `contestants`：`all` 或逗号分隔子集（如 `C01,C03,engram`）；
-   - `mock`：勾选则用确定性假模型冒烟（无需 secret，结果不进排行榜）。
-3. 每参赛者一个 matrix job 并行跑；aggregate job 汇总 `report.md`
-   （写入 job summary）+ `leaderboard.json`，results/logs 以 artifacts 上传。
-   workflow 权限最小化（`contents: read`），带 job timeout 与 concurrency 限制。
-
-没配 secret 又没勾 mock 时，代理步骤会告警并降级为 mock，报告会如实标注
-mock、不进实测排行榜——不会拿假结果冒充实测。
-
-### 本地冒烟（mock，无需 key）
-
-```bash
-python3 -m unittest discover -s tests -v
-python3 -m harness.run_contestant --contestant native-pi --profile small --mock --out results
-python3 -m harness.aggregate --results results --out .
-cat report.md
+```sh
+python3 -m unittest tests.test_adapters -v   # 假 pi 端到端 + 判定逻辑
+python3 adapters/slice_locomo.py --list      # 下载官方数据并列出对话
+python3 adapters/slice_locomo.py --index 0 --out data/conv-0.json
 ```
 
-本地真实运行单个参赛者（key 只进代理子进程，参赛环境拿不到）：
+本地完整复现一个分片（需要自己的 OpenCode Go key，只进代理进程）：
 
-```bash
-OPENCODE_GO_API_KEY=... python3 -m harness.run_contestant \
-  --contestant C01 --profile small --out results
+```sh
+git clone https://github.com/ProsusAI/MemEval.git
+git -C MemEval checkout 807ae6d7d8a5b76f6fe964d5a581d96c036e2ac4
+git clone https://github.com/May5921/pi-mem.git pi-grow-lite
+git -C pi-grow-lite fetch origin refactor/minimal-grow
+git -C pi-grow-lite checkout fd401e48
+npm install -g --ignore-scripts @earendil-works/pi-coding-agent@1.10.0
+python3 -m pip install openai numpy python-dotenv tqdm httpx
+cp adapters/pi_systems.py MemEval/src/agents_memory/systems/_pi_common.py
+cp adapters/pi_grow_lite.py adapters/pi_native.py adapters/pi_agents_md.py MemEval/src/agents_memory/systems/
+find MemEval/src/agents_memory/systems -name '*.py' ! -name '_*' ! -name 'pi_*.py' -delete
+OPENCODE_GO_API_KEY=... python3 -m harness.proxy --budget 2500000 --max-calls 2000 &
+python3 adapters/slice_locomo.py --index 0 --out data/conv-0.json
+OPENAI_API_KEY=dummy GROWBENCH_PI_EXTENSION_DIR=$PWD/pi-grow-lite \
+  GROWBENCH_SIDECAR_DIR=$PWD/results PYTHONPATH=MemEval/src \
+  python3 MemEval/scripts/run_full_benchmark.py \
+    --data-file data/conv-0.json --systems pi_grow_lite \
+    --llm-model deepseek-v4.1-flash --skip-judge --output-dir results
+python3 adapters/experience_transfer.py --system pi_grow_lite \
+  --out results/experience-pi_grow_lite.json
+python3 adapters/aggregate.py --artifacts results --out .
 ```
 
-## 目录
+## 代码布局
 
-```
-config.json               模型/权重/成本公式/预算/Pi pin（运行前写死）
-contestants.json          参赛者固定 SHA、类别、适配策略、base_url 环境变量
-harness/proxy.py          本地代理：SSE 转发、/embeddings、用量统计、预算熔断、mock
-harness/tasks.py          A–F 数据集生成（固定种子）+ scorer
-harness/run_contestant.py 单竞品入口：隔离、Pi/engram/mempalace 适配、安装探针
-harness/aggregate.py      匿名评分、report.md + leaderboard.json
-harness/list_contestants.py CI matrix 生成
-tests/                    单元测试（确定性/评分/熔断/mock 端到端）
-.github/workflows/growbench.yml
-```
+- `adapters/pi_systems.py`：三组共享的 MemEval 适配器实现（协议在
+  文件头注释）；`adapters/pi_grow_lite.py` 等三个薄文件决定 system 名，
+  CI 里复制进 MemEval 的 `systems/`（共享实现改名为 `_pi_common.py`，
+  下划线文件被 registry 跳过）。
+- `adapters/slice_locomo.py`：下载官方 `locomo10.json` 并按 index
+  切单段对话供 matrix 分片，不改数据内容。
+- `adapters/experience_transfer.py`：经验迁移补充测试（4 对任务，
+  虚构；隐藏测试只在 scorer 侧，不进被测环境）。
+- `adapters/aggregate.py`：合并分片 JSON 出 Markdown 报告 +
+  `leaderboard.json`（F1 分类别、token、耗时、失败案例）。
+- `harness/proxy.py`：隔离代理（旧 harness 中唯一继续使用的部分）。
+
+## 旧自研 harness 已归档
+
+`harness/` 下的旧自研评测（自造 A–F 维度题库、`run_contestant.py`、
+`tasks.py`、`aggregate.py`、`contestants.json`、`config.json` 的旧
+权重口径）已被新方案取代，保留作历史参考、不再维护，详见
+`harness/SUPERSEDED.md`。例外：`harness/proxy.py`（及它依赖的
+`harness/config.py` 读 `config.json` 的 model/upstream 字段）仍在
+新方案中使用。

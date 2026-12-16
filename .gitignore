@@ -5,3 +5,8 @@ leaderboard.json
 __pycache__/
 *.pyc
 .env
+data/
+artifacts/
+growbench-sidecars/
+MemEval/
+pi-grow-lite/
