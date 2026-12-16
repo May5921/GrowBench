@@ -9,9 +9,9 @@ on:
   workflow_dispatch:
     inputs:
       profile:
-        description: "small = 1 conversation (conv-26), full = all 10"
+        description: "probe = 1 real model call (channel check), small = 1 conversation, full = all 10"
         type: choice
-        options: [small, full]
+        options: [probe, small, full]
         default: small
       systems:
         description: "comma-separated systems"
@@ -64,7 +64,7 @@ jobs:
           unknown = [s for s in systems if s not in allowed]
           if unknown or not systems:
               raise SystemExit(f"unknown systems {unknown}; allowed {allowed}")
-          convs = [0] if os.environ["PROFILE"] == "small" else list(range(10))
+          convs = [0] if os.environ["PROFILE"] in ("small", "probe") else list(range(10))
           print("locomo_matrix=" + json.dumps({"include": [
               {"system": s, "conv": c} for s in systems for c in convs]}))
           print("experience_matrix=" + json.dumps({"include": [
@@ -73,6 +73,7 @@ jobs:
 
   locomo:
     needs: prepare
+    if: inputs.profile != 'probe'
     runs-on: ubuntu-latest
     timeout-minutes: 350
     strategy:
@@ -189,7 +190,7 @@ jobs:
 
   experience:
     needs: prepare
-    if: inputs.run_experience
+    if: inputs.run_experience && inputs.profile != 'probe'
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
@@ -252,7 +253,7 @@ jobs:
 
   aggregate:
     needs: [locomo, experience]
-    if: always()
+    if: always() && inputs.profile != 'probe'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -276,3 +277,54 @@ jobs:
           path: |
             report.md
             leaderboard.json
+
+  probe:
+    # One real model call through the proxy: proves the upstream channel
+    # (tokens > 0) before spending a full small/full run. Run #2/#3 burned
+    # whole runs on Cloudflare 403s that a probe would have caught in ~30s.
+    if: inputs.profile == 'probe'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Start local model proxy (secret lives only here)
+        env:
+          OPENCODE_GO_API_KEY: ${{ secrets.OPENCODE_GO_API_KEY }}
+          MOCK: ${{ inputs.mock && '1' || '' }}
+        run: |
+          if [ -z "$OPENCODE_GO_API_KEY" ] && [ "$MOCK" != "1" ]; then
+            echo "::error::OPENCODE_GO_API_KEY secret is empty (or run with mock=true)"
+            exit 1
+          fi
+          mkdir -p logs
+          nohup python3 -m harness.proxy --budget 10000 --max-calls 5 \
+            --log logs/proxy-probe.jsonl > logs/proxy-probe.out 2>&1 &
+          for i in $(seq 1 50); do
+            curl -fsS "$PROXY_URL/health" && break || sleep 0.2
+          done
+      - name: One real model call via proxy
+        run: |
+          curl -sS -w "\nHTTP %{http_code}\n" "$PROXY_URL/v1/chat/completions" \
+            -H 'Content-Type: application/json' \
+            -H 'Authorization: Bearer dummy-growbench-key' \
+            -d '{"model":"x","stream":true,"max_tokens":16,"messages":[{"role":"user","content":"Reply with exactly: ok"}]}' \
+            | tee probe-response.txt
+          curl -fsS "$PROXY_URL/stats" | tee probe-stats.json
+          python3 - <<'EOF'
+          import json
+          st = json.load(open("probe-stats.json"))
+          ok = st["total_tokens"] > 0 and not st["mock"]
+          print("PROBE", "OK" if ok else "FAILED", st)
+          raise SystemExit(0 if ok else 1)
+          EOF
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: growbench-probe
+          path: |
+            probe-response.txt
+            probe-stats.json
+            logs/
