@@ -19,6 +19,9 @@ import argparse
 import hashlib
 import json
 import os
+import shutil
+import subprocess
+import tempfile
 import threading
 import time
 import urllib.error
@@ -107,6 +110,66 @@ def mock_embedding(text, dim=384):
     return vec
 
 
+class CurlResponse:
+    """Upstream response via curl subprocess.
+
+    Python urllib's TLS fingerprint + Actions datacenter IPs get 403 from
+    Cloudflare in front of opencode.ai even with a sane UA (run #3: 218/218
+    calls 403); curl's fingerprint passes locally to the auth layer. The
+    real key goes in a 0600 curl config file (never argv, where ps would
+    show it to the low-privilege contestant user), deleted on close.
+    """
+    def __init__(self, url, payload, headers):
+        fd, self._cfg = tempfile.mkstemp(prefix="growbench-curl-")
+        try:
+            with os.fdopen(fd, "w") as f:
+                for k, v in headers.items():
+                    f.write('header = "%s: %s"\n' % (k, v.replace('"', '')))
+        except Exception:
+            os.unlink(self._cfg); raise
+        self._proc = subprocess.Popen(
+            ["curl", "-sS", "-N", "-i", "--max-time", "600",
+             "-K", self._cfg, "-H", "Content-Type: application/json",
+             "--data-binary", "@-", url],
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE)
+        try:
+            self._proc.stdin.write(json.dumps(payload).encode())
+            self._proc.stdin.close()
+        except BrokenPipeError:
+            pass
+        self.status = 502
+        # parse header block(s) from -i output; skip 1xx (103 Early Hints
+        # from Cloudflare precedes the real status block)
+        status_line = b""
+        while True:
+            line = self._proc.stdout.readline()
+            if not line:
+                break
+            if line.startswith(b"HTTP/"):
+                status_line = line.lower()
+                try: self.status = int(line.split()[1])
+                except Exception: pass
+            if line in (b"\r\n", b"\n"):
+                # skip 1xx and proxy CONNECT tunnel block
+                if 100 <= self.status < 200 or b"connection established" in status_line:
+                    status_line = b""; continue
+                break
+    def read(self):
+        return self._proc.stdout.read()
+    def __iter__(self):
+        return iter(self._proc.stdout.readline, b"")
+    def close(self):
+        try: self._proc.stdout.close()
+        except Exception: pass
+        try: self._proc.wait(timeout=5)
+        except Exception: self._proc.kill()
+        try: os.unlink(self._cfg)
+        except OSError: pass
+    def __enter__(self): return self
+    def __exit__(self, *a): self.close()
+
+
 def make_handler(state):
     cfg = state.cfg
     upstream = (os.environ.get("UPSTREAM_BASE_URL") or cfg["upstream_base_url"]).rstrip("/")
@@ -165,17 +228,25 @@ def make_handler(state):
 
         def _upstream_request(self, suffix, payload, stream=False):
             key = os.environ.get("OPENCODE_GO_API_KEY", "")
+            headers = {
+                # urllib's default UA is banned by Cloudflare error 1010;
+                # identify as the client we are proxying for.
+                "User-Agent": "opencode/1.0.0 (growbench-proxy)",
+                "Authorization": "Bearer " + key,
+                "x-opencode-session": state.session,
+                "Accept": "text/event-stream" if stream else "application/json"}
+            transport = os.environ.get("PROXY_TRANSPORT", "curl")
+            if transport == "curl" and shutil.which("curl"):
+                return CurlResponse(upstream + suffix, payload, headers)
             req = urllib.request.Request(
-                upstream + suffix, data=json.dumps(payload).encode(), method="POST",
-                headers={"Content-Type": "application/json",
-                         # urllib's default UA (Python-urllib/x.y) is banned
-                         # by Cloudflare error 1010 in front of opencode.ai;
-                         # identify as the client we are proxying for.
-                         "User-Agent": "opencode/1.0.0 (growbench-proxy)",
-                         "Authorization": "Bearer " + key,
-                         "x-opencode-session": state.session,
-                         "Accept": "text/event-stream" if stream else "application/json"})
-            return urllib.request.urlopen(req, timeout=600)
+                upstream + suffix, data=json.dumps(payload).encode(),
+                method="POST",
+                headers=dict(headers, **{"Content-Type": "application/json"}))
+            try:
+                return urllib.request.urlopen(req, timeout=600)
+            except urllib.error.HTTPError as e:
+                e.status = e.code
+                return e
 
         # -- chat -------------------------------------------------------------
         def _chat(self, payload):
@@ -219,8 +290,6 @@ def make_handler(state):
                 with self._upstream_request("/chat/completions", payload) as resp:
                     body = resp.read()
                     status = resp.status
-            except urllib.error.HTTPError as e:
-                body, status = e.read(), e.code
             except Exception as e:  # network etc: explicit error, recorded
                 body = json.dumps({"error": {"message": "upstream error: %s" % e}}).encode()
                 status = 502
@@ -248,21 +317,21 @@ def make_handler(state):
             status = 200
             try:
                 resp = self._upstream_request("/chat/completions", payload, stream=True)
-            except urllib.error.HTTPError as e:
-                body = e.read()
-                self.send_response(e.code)
+            except Exception as e:
+                return self._send_json(502, {"error": {"message": "upstream error: %s" % e}})
+            if resp.status != 200:
+                body = resp.read(); resp.close()
+                self.send_response(resp.status)
                 self.send_header("Content-Type", "application/json")
                 self.send_header("Content-Length", str(len(body)))
                 self.end_headers()
                 self.wfile.write(body)
                 state.record({"ts": start, "kind": "chat", "mock": False,
-                              "req_hash": _hash_payload(payload), "status": e.code,
+                              "req_hash": _hash_payload(payload), "status": resp.status,
                               "input_tokens": 0, "output_tokens": 0,
                               "latency_ms": int((time.time() - start) * 1000),
                               "stream": True})
                 return
-            except Exception as e:
-                return self._send_json(502, {"error": {"message": "upstream error: %s" % e}})
             self.send_response(200)
             self.send_header("Content-Type", "text/event-stream")
             self.send_header("Cache-Control", "no-cache")
@@ -348,8 +417,6 @@ def make_handler(state):
             try:
                 with self._upstream_request("/embeddings", payload) as resp:
                     body, status = resp.read(), resp.status
-            except urllib.error.HTTPError as e:
-                body, status = e.read(), e.code
             except Exception as e:
                 body, status = b"", 502
                 body = json.dumps({"error": {"message": "upstream error: %s" % e}}).encode()
