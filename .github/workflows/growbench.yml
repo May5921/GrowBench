@@ -1,0 +1,131 @@
+name: GrowBench
+
+# Manual only. Two stages: run `small` first (pipeline + smoke), then `full`.
+# The OPENCODE_GO_API_KEY secret is injected ONLY into the proxy-start step.
+# Contestant steps never receive it; contestants talk to the local proxy with
+# a dummy key and run as user `nobody`.
+on:
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: "small = pipeline smoke, full = real evaluation"
+        type: choice
+        options: [small, full]
+        default: small
+      contestants:
+        description: "comma-separated anon ids / names, or all"
+        type: string
+        default: all
+      mock:
+        description: "mock model (no secret needed, results excluded from leaderboard)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: growbench-${{ inputs.profile }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: matrix
+        env:
+          SUBSET: ${{ inputs.contestants }}
+        run: echo "matrix=$(python3 -m harness.list_contestants "$SUBSET")" >> "$GITHUB_OUTPUT"
+
+  run:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"   # Pi needs Node >= 22.19
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "stable"
+      - name: Unit tests (harness sanity)
+        run: python3 -m unittest discover -s tests -v
+
+      # ONLY this step sees the secret. The proxy keeps it in its own process
+      # environment; contestant code runs as `nobody` and cannot read it.
+      - name: Start local model proxy (secret lives only here)
+        env:
+          OPENCODE_GO_API_KEY: ${{ secrets.OPENCODE_GO_API_KEY }}
+          MOCK: ${{ inputs.mock && '1' || '' }}
+          PROFILE: ${{ inputs.profile }}
+        run: |
+          mkdir -p results logs
+          if [ -z "$OPENCODE_GO_API_KEY" ] && [ "$MOCK" != "1" ]; then
+            echo "::warning::OPENCODE_GO_API_KEY secret is empty; falling back to MOCK mode (results will not enter the leaderboard)"
+            export MOCK=1
+          fi
+          nohup python3 -m harness.proxy --profile "$PROFILE" \
+            --log "logs/proxy-${{ matrix.contestant }}.jsonl" \
+            > "logs/proxy-${{ matrix.contestant }}.out" 2>&1 &
+          for i in $(seq 1 50); do
+            curl -fsS http://127.0.0.1:8765/health && break || sleep 0.2
+          done
+
+      # No secret in this step's environment.
+      - name: Run contestant ${{ matrix.contestant }}
+        env:
+          PROFILE: ${{ inputs.profile }}
+          MOCK_FLAG: ${{ inputs.mock && '--mock' || '' }}
+        run: |
+          python3 -m harness.run_contestant \
+            --contestant "${{ matrix.contestant }}" \
+            --profile "$PROFILE" \
+            --out results \
+            --proxy-url http://127.0.0.1:8765 \
+            $MOCK_FLAG
+
+      - name: Upload results and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: growbench-${{ matrix.contestant }}
+          path: |
+            results/
+            logs/
+          if-no-files-found: warn
+
+  aggregate:
+    needs: run
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: growbench-C*
+          path: artifacts
+          merge-multiple: true
+      - name: Aggregate report
+        run: |
+          ls -R artifacts || true
+          python3 -m harness.aggregate --results artifacts/results --out .
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: growbench-report
+          path: |
+            report.md
+            leaderboard.json
